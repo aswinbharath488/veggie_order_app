@@ -90,8 +90,23 @@ flutterfire configure --project=veggieorderapp
 
 Select **Android** (and iOS if needed). This generates:
 
-- `lib/firebase_options.dart` — platform Firebase config
-- `android/app/google-services.json` — Android Firebase config
+- `lib/firebase_options.dart` — platform Firebase config (local only, not committed to Git)
+- `android/app/google-services.json` — Android Firebase config (local only, not committed to Git)
+
+> **GitHub secret scanning alert?**  
+> If GitHub emails you about Google API keys in `firebase_options.dart`, that file was pushed to a public repo. Firebase client API keys are not server passwords, but you should still:
+> 1. **Restrict keys** — [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → select each API key → Application restrictions → Android app (package `com.example.veggie_order_app`) / HTTP referrers as needed
+> 2. **Remove from GitHub** — run the commands below, then push again
+> 3. **Keep Firestore rules** — only authenticated users can read/write (`firestore.rules`)
+
+```bash
+git rm --cached lib/firebase_options.dart
+git rm --cached android/app/google-services.json
+git commit -m "Stop tracking Firebase config files"
+git push
+```
+
+Clone the repo on a new machine, then run `flutterfire configure` to regenerate those files locally.
 
 ### Step 3 — Deploy Firestore security rules
 
@@ -195,8 +210,9 @@ assets/
 |------|---------|
 | `assets/.gitkeep` | Ensures the `assets/` directory is tracked by Git |
 | `assets/images/.gitkeep` | Ensures the `assets/images/` directory is tracked by Git (required even when images are added later) |
-| `lib/firebase_options.dart` | Firebase platform configuration (from FlutterFire CLI) |
-| `android/app/google-services.json` | Android Firebase config |
+| `lib/firebase_options.dart.example` | Template — run `flutterfire configure` to generate real `firebase_options.dart` locally |
+| `lib/firebase_options.dart` | Generated locally (gitignored — never push to public GitHub) |
+| `android/app/google-services.json` | Generated locally (gitignored) |
 | `firestore.rules` | Firestore security rules |
 
 **Data flow example (place order)**
